@@ -1,0 +1,84 @@
+What you need to do
+1. Push, then run perf-baseline from the Actions tab. Promote each environment that reaches 10 runs with the command in the workflow header, and commit.
+2. Run node perf/runner/qualify.mjs, read the spreads and approve the steady baselines.
+3. Run perf-endurance for 1 hour first. I have not checked what 1–2 million cycles cost in sample memory and disk. Then run it for 3 hours or more, and keep each endurance-record.json in perf/evidence/endurance/.
+4. Run selftest-regression.mjs on the runner class against an approved baseline.
+
+
+Gather browser evidence with:
+
+1. cargo run -p demo-server -- --build-only
+2. node dess/demo-panel/p4/webdriver-observe.mjs --browser firefox|safari [--viewport WxH]
+
+
+The --against-baseline mode is implemented and the doc wording is fixed. I tried it end to end on a laptop, but not on GitHub's runners. Nothing is committed, and demo/changelog.md was already modified by you, so I left it alone.
+
+Doc wording. perf/docs/qualification.md no longer says to run selftest-regression.mjs "against an approved baseline" as if that already worked. The table row now says the option and the workflow are written, tried on a laptop, and that no evidence is kept yet. A new section, "Detection against a committed baseline", explains the difference and the limits.
+
+The mode is node perf/runner/selftest-regression.mjs --against-baseline, in a new file perf/runner/regression-against-baseline.mjs.
+1. It makes a collection of clean runs and reads the runner's environment.
+2. It finds the committed baseline for that environment.
+3. It compares 6 clean collections, none of which may be flagged in any metric.
+4. It compares 3 slowed collections for each of 5 and 10 µs per move, and every one must be flagged as a regression of the move.
+5. It writes a JSON record and a job summary.
+
+The options are --clean, --slow, --slowdown-us, --repetitions, --out and --allow-unapproved.
+
+Exit codes are 0 if it holds and 1 if it does not. It exits 3 if nothing could be tried: no baseline for that environment, an unapproved baseline, or a runner that isn't the baseline's environment.
+
+Automation:
+- perf-detection.yml: runs the mode in 4 jobs, because the runner's CPU is random, on manual dispatch and weekly. A job with no matching baseline succeeds having shown nothing. A job fails only if detection doesn't hold.
+- collect-detection.mjs <run id>: downloads a run's records with gh and keeps the ones that showed something in perf/evidence/detection/.
+- qualify.mjs: each approved baseline now reports either "detection: proven by <record>" or "no record for these runs". A record only counts if it holds for exactly that baseline's runs, so promoting a baseline again needs a new record.
+
+Local test. I built a 10-run baseline in a temporary folder and approved it. The mode then reported 0 of 6 clean collections flagged, and the 5 µs and 10 µs slowdowns found in 3 of 3 each. The two skip paths, no baseline and unapproved baseline, each exited 3. I removed the temporary files afterwards.
+
+Limitation to know about. The smallest delay the harness can inject is about 5 µs per move, because the page timer doesn't resolve less. The W2 move takes only about 8 µs, so the test proves a large slowdown is found, roughly 3× in my run. It does not prove a 15% slowdown is found. That needs a workload with a longer timed step, which I noted in the doc.
+
+What is still manual. You need to:
+1. Run perf-baseline, promote, and approve baselines (steps 1–2 in the doc).
+2. Run perf-detection, then collect-detection.mjs, and commit the evidence.
+
+Until a baseline is approved, perf-detection has nothing to try and every job exits 3.
+
+
+
+I've written perf/runner/adopt-baselines.mjs, which does the whole promote-and-approve sequence in one command. I ran it against your real perf-baseline run (43206684566), but with the output redirected to a scratch folder, so perf/baselines and git are untouched. Nothing is committed.
+
+Usage. From a clean checkout:
+node perf/runner/adopt-baselines.mjs --reason "First 12-run baselines" --dry-run   # see what it would do
+node perf/runner/adopt-baselines.mjs --reason "First 12-run baselines" --approve   # promote and approve
+An optional run id can be given as the first argument, and without one it uses the latest successful perf-baseline run.
+
+What it does:
+1. Finds the run and downloads each job's artifact with gh, then reads the environment each was measured in. Jobs that got the same environment count as one baseline, and only the first is promoted.
+2. Promotes each environment through promote-from-run.mjs, so every refusal there still applies. The script stops with exit 1 if any promotion is refused.
+3. Lists every baseline with its run count and spread, and says whether it is ready to approve.
+4. With --approve, approves the ready ones. A baseline whose runs vary by more than the limit is approved only with --accept-noise "why", and that reason goes into its record.
+5. With --commit, commits perf/baselines. Otherwise it leaves the files for you to review. --dry-run writes nothing and approves nothing.
+
+
+
+Chrome is now pinned to 157.0.8103.50 in all four workflows. I couldn't run any of it on GitHub from here, so the first runs will be the real test. Nothing is committed.
+
+What changed:
+- One place for the version. The new composite action .github/actions/pinned-chrome/action.yml installs the pinned Chrome from Chrome for Testing with browser-actions/setup-chrome@v2, and sets CHROME to it. It then fails the job if --version doesn't report the pinned version.
+- The four workflows use it. perf-baseline.yml, perf-detection.yml, perf-baseline-check.yml and the perf-smoke job in ci.yml now call it in place of the step that took Chrome from the runner image. Bumping Chrome later means editing one line in the action.
+- Docs and messages. qualification.md explains the pin and how to move to another version. The weekly check's issue text, which blamed the runner image's Chrome, now says Chrome is pinned. The other perf-nightly, perf-endurance and general CI jobs still use the image's Chrome, since they don't depend on baselines.
+
+Why 157.0.8103.50. Chrome for Testing has that version but not 156.0.8078.79, which most of the older baselines used. It is also what the runner image has now, and what the EPYC 9V45 baselines were measured with, so those should still match.
+
+Effect on the baselines:
+- Still valid: the Layer A ("native") baselines are unaffected, since they don't use Chrome. The EPYC 9V45 baselines should match.
+- Now stale: the Chrome 156 baselines for the EPYC 7763, EPYC 9V74 and Xeon 8573C no longer match. The weekly check will raise its issue and say so.
+
+One thing to watch. A Chrome for Testing build of version 157.0.8103.50 should perform like the same version from the runner image. I can't promise it, because the packaging differs. If the first perf-smoke or detection run on the EPYC 9V45 flags a regression with no code change, that is the cause.
+
+Next steps:
+1. Commit the pin and the new endurance evidence.
+2. Run perf-baseline, then node perf/runner/adopt-baselines.mjs --reason "..." --dry-run, and again with --approve. Run perf-detection afterwards.
+3. Run node perf/runner/collect-detection.mjs <run id>, and commit perf/baselines/ and perf/evidence/detection/. After that, qualify.mjs shows which baselines have proof.
+
+
+
+
