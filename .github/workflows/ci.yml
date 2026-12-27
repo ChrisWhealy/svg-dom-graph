@@ -380,10 +380,9 @@ jobs:
       - name: Install the schemas' dependencies
         run: npm ci
         working-directory: perf/schemas
-      - name: Chrome version (the runner image ships one)
-        run: |
-          echo "CHROME=$(command -v google-chrome || command -v google-chrome-stable || command -v chromium-browser)" >> "$GITHUB_ENV"
-          google-chrome --version || google-chrome-stable --version || chromium-browser --version
+      # The runner image's own Chrome moves on without notice, and 158 stopped losing the externref slots that the recovery self-test expects.
+      - name: Chrome, pinned (the self-tests are written against one version of it)
+        uses: ./.github/actions/pinned-chrome
       # The self-tests run the harness without building it, so it is built here, as perf-smoke builds it before its first run.
       - name: Build the harness
         run: |
