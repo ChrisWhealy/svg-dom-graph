@@ -1,0 +1,86 @@
+{
+  "schema_version": 1,
+  "approved_at": "2026-12-27T11:17:05.520Z",
+  "reason": "Update CPUs",
+  "accepted_noise": null,
+  "runs_to_block": 10,
+  "runs": [
+    "w3-scene-lifecycle-smoke-B-performance-r0-20261226T102249",
+    "w3-scene-lifecycle-smoke-B-performance-r1-20261226T102342",
+    "w3-scene-lifecycle-smoke-B-performance-r10-20261226T102717",
+    "w3-scene-lifecycle-smoke-B-performance-r11-20261226T102718",
+    "w3-scene-lifecycle-smoke-B-performance-r2-20261226T102435",
+    "w3-scene-lifecycle-smoke-B-performance-r3-20261226T102436",
+    "w3-scene-lifecycle-smoke-B-performance-r4-20261226T102529",
+    "w3-scene-lifecycle-smoke-B-performance-r5-20261226T102529",
+    "w3-scene-lifecycle-smoke-B-performance-r6-20261226T102530",
+    "w3-scene-lifecycle-smoke-B-performance-r7-20261226T102623",
+    "w3-scene-lifecycle-smoke-B-performance-r8-20261226T102624",
+    "w3-scene-lifecycle-smoke-B-performance-r9-20261226T102624"
+  ],
+  "spread": [
+    {
+      "name": "construction.nodes",
+      "layer": "B",
+      "unit": "us",
+      "runs": 12,
+      "median": 780.0000000279397,
+      "highest_over_lowest": 1.5042735041782562,
+      "coefficient_of_variation": 0.11349525371017413
+    },
+    {
+      "name": "teardown.remove_host",
+      "layer": "B",
+      "unit": "us",
+      "runs": 12,
+      "median": 24.999999906867743,
+      "highest_over_lowest": 1.4999999883584678,
+      "coefficient_of_variation": 0.11945177768758386
+    },
+    {
+      "name": "construction.total",
+      "layer": "B",
+      "unit": "us",
+      "runs": 12,
+      "median": 1185.0000001722947,
+      "highest_over_lowest": 1.4285714286770208,
+      "coefficient_of_variation": 0.09548724666324866
+    },
+    {
+      "name": "teardown.total",
+      "layer": "B",
+      "unit": "us",
+      "runs": 12,
+      "median": 30.000000027939677,
+      "highest_over_lowest": 1.400000001862645,
+      "coefficient_of_variation": 0.1230914894667496
+    },
+    {
+      "name": "construction.create_scene",
+      "layer": "B",
+      "unit": "us",
+      "runs": 12,
+      "median": 40.0000000372529,
+      "highest_over_lowest": 1.285714286664615,
+      "coefficient_of_variation": 0.06504361942605624
+    },
+    {
+      "name": "construction.edges",
+      "layer": "B",
+      "unit": "us",
+      "runs": 12,
+      "median": 344.9999999720603,
+      "highest_over_lowest": 1.280701753683675,
+      "coefficient_of_variation": 0.07027673625601623
+    },
+    {
+      "name": "teardown.drop_scene",
+      "layer": "B",
+      "unit": "us",
+      "runs": 12,
+      "median": 5.000000121071935,
+      "highest_over_lowest": 1.0000000465661298,
+      "coefficient_of_variation": 2.096259565571327e-8
+    }
+  ]
+}

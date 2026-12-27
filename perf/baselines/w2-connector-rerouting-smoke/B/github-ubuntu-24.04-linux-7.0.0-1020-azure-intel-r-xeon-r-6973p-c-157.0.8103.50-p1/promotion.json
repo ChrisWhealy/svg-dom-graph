@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "manifest_id": "w2-connector-rerouting-smoke",
+  "layer": "B",
+  "mode": "performance",
+  "promotion": {
+    "promoted_at": "2026-12-27T11:17:04.249Z",
+    "commit": "5f4a4c7f9103789678cd29d8c3b7a053fd737ae9",
+    "workload_hash": "e1c0723069629f103adb8ace8be15e64ecf84c18b7352b52e1c6846ee9c96dff",
+    "environment_key": "github-ubuntu-24.04-linux-7.0.0-1020-azure-intel-r-xeon-r-6973p-c-157.0.8103.50-p1",
+    "method_version": "1"
+  },
+  "operation_stream_sha256": "55b9b40368482578f91fefc836ae91cba646c4f9af565d6307a56fbf014d4d61",
+  "reason": "Update CPUs",
+  "runs": [
+    "w2-connector-rerouting-smoke-B-performance-r0-20261226T101538",
+    "w2-connector-rerouting-smoke-B-performance-r1-20261226T101632",
+    "w2-connector-rerouting-smoke-B-performance-r10-20261226T102101",
+    "w2-connector-rerouting-smoke-B-performance-r11-20261226T102154",
+    "w2-connector-rerouting-smoke-B-performance-r2-20261226T101725",
+    "w2-connector-rerouting-smoke-B-performance-r3-20261226T101818",
+    "w2-connector-rerouting-smoke-B-performance-r4-20261226T101819",
+    "w2-connector-rerouting-smoke-B-performance-r5-20261226T101912",
+    "w2-connector-rerouting-smoke-B-performance-r6-20261226T102005",
+    "w2-connector-rerouting-smoke-B-performance-r7-20261226T102006",
+    "w2-connector-rerouting-smoke-B-performance-r8-20261226T102007",
+    "w2-connector-rerouting-smoke-B-performance-r9-20261226T102007"
+  ],
+  "comparison_method": {
+    "statistic": "ratio of repetition medians",
+    "bootstrap": "hierarchical: repetitions, then observations within each",
+    "ratio_tolerance": 0.1,
+    "confidence": 0.95
+  },
+  "previous": null,
+  "accepted_regression": null
+}

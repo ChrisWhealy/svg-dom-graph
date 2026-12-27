@@ -1,0 +1,86 @@
+{
+  "schema_version": 1,
+  "approved_at": "2026-12-27T11:17:05.423Z",
+  "reason": "Update CPUs",
+  "accepted_noise": null,
+  "runs_to_block": 10,
+  "runs": [
+    "w3-scene-lifecycle-smoke-B-performance-r0-20261226T102121",
+    "w3-scene-lifecycle-smoke-B-performance-r1-20261226T102122",
+    "w3-scene-lifecycle-smoke-B-performance-r10-20261226T102314",
+    "w3-scene-lifecycle-smoke-B-performance-r11-20261226T102315",
+    "w3-scene-lifecycle-smoke-B-performance-r2-20261226T102123",
+    "w3-scene-lifecycle-smoke-B-performance-r3-20261226T102216",
+    "w3-scene-lifecycle-smoke-B-performance-r4-20261226T102217",
+    "w3-scene-lifecycle-smoke-B-performance-r5-20261226T102218",
+    "w3-scene-lifecycle-smoke-B-performance-r6-20261226T102219",
+    "w3-scene-lifecycle-smoke-B-performance-r7-20261226T102220",
+    "w3-scene-lifecycle-smoke-B-performance-r8-20261226T102220",
+    "w3-scene-lifecycle-smoke-B-performance-r9-20261226T102221"
+  ],
+  "spread": [
+    {
+      "name": "teardown.drop_scene",
+      "layer": "B",
+      "unit": "us",
+      "runs": 12,
+      "median": 5.000000121071935,
+      "highest_over_lowest": 2.0000000465661296,
+      "coefficient_of_variation": 0.3618136030099553
+    },
+    {
+      "name": "teardown.total",
+      "layer": "B",
+      "unit": "us",
+      "runs": 12,
+      "median": 34.99999991618097,
+      "highest_over_lowest": 1.333333343681362,
+      "coefficient_of_variation": 0.09208615701265467
+    },
+    {
+      "name": "construction.edges",
+      "layer": "B",
+      "unit": "us",
+      "runs": 12,
+      "median": 559.9999998230487,
+      "highest_over_lowest": 1.2448979589412426,
+      "coefficient_of_variation": 0.07671364386437429
+    },
+    {
+      "name": "teardown.remove_host",
+      "layer": "B",
+      "unit": "us",
+      "runs": 12,
+      "median": 25.000000139698386,
+      "highest_over_lowest": 1.2000000055879354,
+      "coefficient_of_variation": 0.09506375081136757
+    },
+    {
+      "name": "construction.total",
+      "layer": "B",
+      "unit": "us",
+      "runs": 12,
+      "median": 2205.000000074506,
+      "highest_over_lowest": 1.185089974219819,
+      "coefficient_of_variation": 0.05635093921652273
+    },
+    {
+      "name": "construction.nodes",
+      "layer": "B",
+      "unit": "us",
+      "runs": 12,
+      "median": 1580.0000000745058,
+      "highest_over_lowest": 1.1756272402211378,
+      "coefficient_of_variation": 0.04699031303825869
+    },
+    {
+      "name": "construction.create_scene",
+      "layer": "B",
+      "unit": "us",
+      "runs": 12,
+      "median": 50.00000004656613,
+      "highest_over_lowest": 1.1111111139855636,
+      "coefficient_of_variation": 0.05373168501311592
+    }
+  ]
+}

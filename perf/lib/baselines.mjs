@@ -42,6 +42,7 @@ export const run = (command, args, options = {}) =>
   spawnSync(command, args, { cwd: root, encoding: 'utf8', maxBuffer: 512 * 1024 * 1024, ...options })
 
 export const must = (result, what) => {
+  if (result.error) throw new Error(`${what} could not run: ${result.error.message}`)
   if (result.status !== 0) throw new Error(`${what} failed:\n${result.stderr || result.stdout}`)
   return result
 }

@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "approved_at": "2026-12-27T11:17:06.086Z",
+  "reason": "Update CPUs",
+  "accepted_noise": null,
+  "runs_to_block": 10,
+  "runs": [
+    "w6-service-simulation-smoke-C-performance-r0-20261226T104905",
+    "w6-service-simulation-smoke-C-performance-r1-20261226T105058",
+    "w6-service-simulation-smoke-C-performance-r10-20261226T105631",
+    "w6-service-simulation-smoke-C-performance-r11-20261226T105731",
+    "w6-service-simulation-smoke-C-performance-r2-20261226T105106",
+    "w6-service-simulation-smoke-C-performance-r3-20261226T105113",
+    "w6-service-simulation-smoke-C-performance-r4-20261226T105306",
+    "w6-service-simulation-smoke-C-performance-r5-20261226T105407",
+    "w6-service-simulation-smoke-C-performance-r6-20261226T105507",
+    "w6-service-simulation-smoke-C-performance-r7-20261226T105607",
+    "w6-service-simulation-smoke-C-performance-r8-20261226T105615",
+    "w6-service-simulation-smoke-C-performance-r9-20261226T105623"
+  ],
+  "spread": [
+    {
+      "name": "simulation.next.input_to_presentation",
+      "layer": "C",
+      "unit": "ms",
+      "runs": 12,
+      "median": 9.952,
+      "highest_over_lowest": 1.3526587444484457,
+      "coefficient_of_variation": 0.08872920525663469
+    }
+  ]
+}

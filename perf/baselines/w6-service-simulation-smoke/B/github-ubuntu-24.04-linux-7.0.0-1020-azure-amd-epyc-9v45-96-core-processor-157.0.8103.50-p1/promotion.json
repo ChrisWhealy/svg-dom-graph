@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "manifest_id": "w6-service-simulation-smoke",
+  "layer": "B",
+  "mode": "performance",
+  "promotion": {
+    "promoted_at": "2026-12-27T11:17:03.695Z",
+    "commit": "5f4a4c7f9103789678cd29d8c3b7a053fd737ae9",
+    "workload_hash": "e8bbf4c70304082eb130b42bb2fbe9356d6c1792b5389dae3d0b3ddd636196d4",
+    "environment_key": "github-ubuntu-24.04-linux-7.0.0-1020-azure-amd-epyc-9v45-96-core-processor-157.0.8103.50-p1",
+    "method_version": "1"
+  },
+  "operation_stream_sha256": "cce8d6847dc1919a9c7202334ece6ab36079e225b9a8275f651f28651d17afbb",
+  "reason": "Update CPUs",
+  "runs": [
+    "w6-service-simulation-smoke-B-performance-r0-20261226T104805",
+    "w6-service-simulation-smoke-B-performance-r1-20261226T104906",
+    "w6-service-simulation-smoke-B-performance-r10-20261226T105624",
+    "w6-service-simulation-smoke-B-performance-r11-20261226T105632",
+    "w6-service-simulation-smoke-B-performance-r2-20261226T105059",
+    "w6-service-simulation-smoke-B-performance-r3-20261226T105106",
+    "w6-service-simulation-smoke-B-performance-r4-20261226T105114",
+    "w6-service-simulation-smoke-B-performance-r5-20261226T105307",
+    "w6-service-simulation-smoke-B-performance-r6-20261226T105407",
+    "w6-service-simulation-smoke-B-performance-r7-20261226T105508",
+    "w6-service-simulation-smoke-B-performance-r8-20261226T105608",
+    "w6-service-simulation-smoke-B-performance-r9-20261226T105616"
+  ],
+  "comparison_method": {
+    "statistic": "ratio of repetition medians",
+    "bootstrap": "hierarchical: repetitions, then observations within each",
+    "ratio_tolerance": 0.1,
+    "confidence": 0.95
+  },
+  "previous": null,
+  "accepted_regression": null
+}

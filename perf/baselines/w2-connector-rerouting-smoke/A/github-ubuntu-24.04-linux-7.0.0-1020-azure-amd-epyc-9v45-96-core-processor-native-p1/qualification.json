@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "approved_at": "2026-12-27T11:17:05.218Z",
+  "reason": "Update CPUs",
+  "accepted_noise": null,
+  "runs_to_block": 10,
+  "runs": [
+    "w2-connector-rerouting-smoke-A-performance-r0-20261226T101328",
+    "w2-connector-rerouting-smoke-A-performance-r1-20261226T101328",
+    "w2-connector-rerouting-smoke-A-performance-r10-20261226T101756",
+    "w2-connector-rerouting-smoke-A-performance-r11-20261226T101850",
+    "w2-connector-rerouting-smoke-A-performance-r2-20261226T101329",
+    "w2-connector-rerouting-smoke-A-performance-r3-20261226T101330",
+    "w2-connector-rerouting-smoke-A-performance-r4-20261226T101423",
+    "w2-connector-rerouting-smoke-A-performance-r5-20261226T101516",
+    "w2-connector-rerouting-smoke-A-performance-r6-20261226T101517",
+    "w2-connector-rerouting-smoke-A-performance-r7-20261226T101610",
+    "w2-connector-rerouting-smoke-A-performance-r8-20261226T101703",
+    "w2-connector-rerouting-smoke-A-performance-r9-20261226T101703"
+  ],
+  "spread": [
+    {
+      "name": "rust.connector_endpoints",
+      "layer": "A",
+      "unit": "us",
+      "runs": 12,
+      "median": 0.013052631578947368,
+      "highest_over_lowest": 1.2964426877470356,
+      "coefficient_of_variation": 0.08094694656737188
+    }
+  ]
+}

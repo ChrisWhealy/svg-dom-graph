@@ -1,0 +1,86 @@
+{
+  "schema_version": 1,
+  "approved_at": "2026-12-27T11:17:05.018Z",
+  "reason": "Update CPUs",
+  "accepted_noise": null,
+  "runs_to_block": 10,
+  "runs": [
+    "w1-scene-construction-smoke-B-performance-r0-20261226T100750",
+    "w1-scene-construction-smoke-B-performance-r1-20261226T100843",
+    "w1-scene-construction-smoke-B-performance-r10-20261226T101313",
+    "w1-scene-construction-smoke-B-performance-r11-20261226T101314",
+    "w1-scene-construction-smoke-B-performance-r2-20261226T100844",
+    "w1-scene-construction-smoke-B-performance-r3-20261226T100937",
+    "w1-scene-construction-smoke-B-performance-r4-20261226T100938",
+    "w1-scene-construction-smoke-B-performance-r5-20261226T101031",
+    "w1-scene-construction-smoke-B-performance-r6-20261226T101032",
+    "w1-scene-construction-smoke-B-performance-r7-20261226T101126",
+    "w1-scene-construction-smoke-B-performance-r8-20261226T101126",
+    "w1-scene-construction-smoke-B-performance-r9-20261226T101220"
+  ],
+  "spread": [
+    {
+      "name": "teardown.drop_scene",
+      "layer": "B",
+      "unit": "us",
+      "runs": 12,
+      "median": 5.000000004656613,
+      "highest_over_lowest": 1.9999999883584678,
+      "coefficient_of_variation": 0.2664693521471089
+    },
+    {
+      "name": "teardown.remove_host",
+      "layer": "B",
+      "unit": "us",
+      "runs": 12,
+      "median": 25.000000023283064,
+      "highest_over_lowest": 1.499999997089617,
+      "coefficient_of_variation": 0.13597788208587247
+    },
+    {
+      "name": "construction.edges",
+      "layer": "B",
+      "unit": "us",
+      "runs": 12,
+      "median": 460.0000000791624,
+      "highest_over_lowest": 1.4799999999813735,
+      "coefficient_of_variation": 0.11644358398405154
+    },
+    {
+      "name": "construction.create_scene",
+      "layer": "B",
+      "unit": "us",
+      "runs": 12,
+      "median": 44.999999983701855,
+      "highest_over_lowest": 1.2500000009094947,
+      "coefficient_of_variation": 0.057749007556004525
+    },
+    {
+      "name": "construction.nodes",
+      "layer": "B",
+      "unit": "us",
+      "runs": 12,
+      "median": 1525.000000023283,
+      "highest_over_lowest": 1.2350746268194777,
+      "coefficient_of_variation": 0.07080369599519253
+    },
+    {
+      "name": "construction.total",
+      "layer": "B",
+      "unit": "us",
+      "runs": 12,
+      "median": 2025.000000023283,
+      "highest_over_lowest": 1.209677419326068,
+      "coefficient_of_variation": 0.0695558182435159
+    },
+    {
+      "name": "teardown.total",
+      "layer": "B",
+      "unit": "us",
+      "runs": 12,
+      "median": 30.000000027939677,
+      "highest_over_lowest": 1.166666668930298,
+      "coefficient_of_variation": 0.07774199437418668
+    }
+  ]
+}

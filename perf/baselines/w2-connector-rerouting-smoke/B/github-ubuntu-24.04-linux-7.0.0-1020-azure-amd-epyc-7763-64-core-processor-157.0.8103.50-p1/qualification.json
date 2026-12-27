@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "approved_at": "2026-12-27T11:17:05.321Z",
+  "reason": "Update CPUs",
+  "accepted_noise": null,
+  "runs_to_block": 10,
+  "runs": [
+    "w2-connector-rerouting-smoke-B-performance-r0-20261226T101409",
+    "w2-connector-rerouting-smoke-B-performance-r1-20261226T101410",
+    "w2-connector-rerouting-smoke-B-performance-r10-20261226T102025",
+    "w2-connector-rerouting-smoke-B-performance-r11-20261226T102026",
+    "w2-connector-rerouting-smoke-B-performance-r2-20261226T101503",
+    "w2-connector-rerouting-smoke-B-performance-r3-20261226T101557",
+    "w2-connector-rerouting-smoke-B-performance-r4-20261226T101650",
+    "w2-connector-rerouting-smoke-B-performance-r5-20261226T101743",
+    "w2-connector-rerouting-smoke-B-performance-r6-20261226T101837",
+    "w2-connector-rerouting-smoke-B-performance-r7-20261226T101838",
+    "w2-connector-rerouting-smoke-B-performance-r8-20261226T101931",
+    "w2-connector-rerouting-smoke-B-performance-r9-20261226T102024"
+  ],
+  "spread": [
+    {
+      "name": "mutation.move_node",
+      "layer": "B",
+      "unit": "us",
+      "runs": 12,
+      "median": 17.50000000174623,
+      "highest_over_lowest": 1.1282051280214354,
+      "coefficient_of_variation": 0.04043852598855731
+    }
+  ]
+}

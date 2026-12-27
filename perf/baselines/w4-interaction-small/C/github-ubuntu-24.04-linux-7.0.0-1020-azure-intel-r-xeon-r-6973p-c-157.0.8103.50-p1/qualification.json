@@ -1,0 +1,275 @@
+{
+  "schema_version": 1,
+  "approved_at": "2026-12-27T11:17:05.678Z",
+  "reason": "Update CPUs",
+  "accepted_noise": null,
+  "runs_to_block": 10,
+  "runs": [
+    "w4-interaction-small-C-performance-r0-20261226T102924",
+    "w4-interaction-small-C-performance-r1-20261226T103123",
+    "w4-interaction-small-C-performance-r10-20261226T104828",
+    "w4-interaction-small-C-performance-r11-20261226T105026",
+    "w4-interaction-small-C-performance-r2-20261226T103323",
+    "w4-interaction-small-C-performance-r3-20261226T103523",
+    "w4-interaction-small-C-performance-r4-20261226T103815",
+    "w4-interaction-small-C-performance-r5-20261226T104015",
+    "w4-interaction-small-C-performance-r6-20261226T104123",
+    "w4-interaction-small-C-performance-r7-20261226T104323",
+    "w4-interaction-small-C-performance-r8-20261226T104430",
+    "w4-interaction-small-C-performance-r9-20261226T104629"
+  ],
+  "spread": [
+    {
+      "name": "interaction.wheel_zoom.scale_100.latency",
+      "layer": "C",
+      "unit": "ms",
+      "runs": 12,
+      "median": 3.248,
+      "highest_over_lowest": 1.6778144135657087,
+      "coefficient_of_variation": 0.12339254423308084
+    },
+    {
+      "name": "interaction.pan.scale_100.latency",
+      "layer": "C",
+      "unit": "ms",
+      "runs": 12,
+      "median": 2.336,
+      "highest_over_lowest": 1.6318096430807765,
+      "coefficient_of_variation": 0.1571140672175031
+    },
+    {
+      "name": "interaction.pan.scale_50.latency",
+      "layer": "C",
+      "unit": "ms",
+      "runs": 12,
+      "median": 1.596,
+      "highest_over_lowest": 1.6162587412587415,
+      "coefficient_of_variation": 0.1450298840006465
+    },
+    {
+      "name": "interaction.drag.scale_200.latency",
+      "layer": "C",
+      "unit": "ms",
+      "runs": 12,
+      "median": 1.787,
+      "highest_over_lowest": 1.6135517498138494,
+      "coefficient_of_variation": 0.1428269526982091
+    },
+    {
+      "name": "interaction.drag.scale_100.latency",
+      "layer": "C",
+      "unit": "ms",
+      "runs": 12,
+      "median": 2.042,
+      "highest_over_lowest": 1.5900709219858158,
+      "coefficient_of_variation": 0.1660449169601432
+    },
+    {
+      "name": "interaction.drag.scale_50.latency",
+      "layer": "C",
+      "unit": "ms",
+      "runs": 12,
+      "median": 1.697,
+      "highest_over_lowest": 1.58679706601467,
+      "coefficient_of_variation": 0.16071437511755812
+    },
+    {
+      "name": "cold_start.page_ready",
+      "layer": "C",
+      "unit": "ms",
+      "runs": 12,
+      "median": 85.08499999996275,
+      "highest_over_lowest": 1.5620924101564129,
+      "coefficient_of_variation": 0.1549481819253457
+    },
+    {
+      "name": "interaction.pan.scale_200.latency",
+      "layer": "C",
+      "unit": "ms",
+      "runs": 12,
+      "median": 2.11,
+      "highest_over_lowest": 1.5302631578947368,
+      "coefficient_of_variation": 0.14234444598539375
+    },
+    {
+      "name": "interaction.wheel_zoom.scale_50.latency",
+      "layer": "C",
+      "unit": "ms",
+      "runs": 12,
+      "median": 2.549,
+      "highest_over_lowest": 1.4328125,
+      "coefficient_of_variation": 0.1033401377586622
+    },
+    {
+      "name": "interaction.wheel_zoom.scale_200.latency",
+      "layer": "C",
+      "unit": "ms",
+      "runs": 12,
+      "median": 3.165,
+      "highest_over_lowest": 1.4312333629103815,
+      "coefficient_of_variation": 0.11450132708796813
+    },
+    {
+      "name": "interaction.drag.scale_100.input_delay",
+      "layer": "C",
+      "unit": "ms",
+      "runs": 12,
+      "median": 8.459999999962747,
+      "highest_over_lowest": 1.0494273659014701,
+      "coefficient_of_variation": 0.01696617148839406
+    },
+    {
+      "name": "interaction.drag.scale_50.input_delay",
+      "layer": "C",
+      "unit": "ms",
+      "runs": 12,
+      "median": 8.455000000074506,
+      "highest_over_lowest": 1.0465538089208726,
+      "coefficient_of_variation": 0.01602147471511715
+    },
+    {
+      "name": "interaction.drag.scale_200.input_delay",
+      "layer": "C",
+      "unit": "ms",
+      "runs": 12,
+      "median": 8.524999999906868,
+      "highest_over_lowest": 1.0463297232538573,
+      "coefficient_of_variation": 0.01496468591126012
+    },
+    {
+      "name": "interaction.pan.scale_100.input_delay",
+      "layer": "C",
+      "unit": "ms",
+      "runs": 12,
+      "median": 8.565000000409782,
+      "highest_over_lowest": 1.046052631552929,
+      "coefficient_of_variation": 0.014608460622005515
+    },
+    {
+      "name": "interaction.pan.scale_200.input_delay",
+      "layer": "C",
+      "unit": "ms",
+      "runs": 12,
+      "median": 8.56000000005588,
+      "highest_over_lowest": 1.0454002389346675,
+      "coefficient_of_variation": 0.013627680389669352
+    },
+    {
+      "name": "interaction.pan.scale_50.input_delay",
+      "layer": "C",
+      "unit": "ms",
+      "runs": 12,
+      "median": 8.544999999925494,
+      "highest_over_lowest": 1.0399047051771297,
+      "coefficient_of_variation": 0.012333417981781654
+    },
+    {
+      "name": "interaction.wheel_zoom.scale_100.input_delay",
+      "layer": "C",
+      "unit": "ms",
+      "runs": 12,
+      "median": 24.669999999925494,
+      "highest_over_lowest": 1.0267456104446357,
+      "coefficient_of_variation": 0.009168824401146504
+    },
+    {
+      "name": "interaction.wheel_zoom.scale_200.input_delay",
+      "layer": "C",
+      "unit": "ms",
+      "runs": 12,
+      "median": 24.800000000279397,
+      "highest_over_lowest": 1.0264604111308921,
+      "coefficient_of_variation": 0.008318688538112564
+    },
+    {
+      "name": "interaction.wheel_zoom.scale_50.input_delay",
+      "layer": "C",
+      "unit": "ms",
+      "runs": 12,
+      "median": 24.669999999925494,
+      "highest_over_lowest": 1.026348291483302,
+      "coefficient_of_variation": 0.007626554951802821
+    },
+    {
+      "name": "cdp.wheel_zoom.scale_200.round_trip",
+      "layer": "C",
+      "unit": "ms",
+      "runs": 12,
+      "median": 25.513488000025973,
+      "highest_over_lowest": 1.019946033739515,
+      "coefficient_of_variation": 0.006224059041704364
+    },
+    {
+      "name": "cdp.wheel_zoom.scale_50.round_trip",
+      "layer": "C",
+      "unit": "ms",
+      "runs": 12,
+      "median": 25.413141999975778,
+      "highest_over_lowest": 1.0165017693115654,
+      "coefficient_of_variation": 0.0049215129747780355
+    },
+    {
+      "name": "cdp.wheel_zoom.scale_100.round_trip",
+      "layer": "C",
+      "unit": "ms",
+      "runs": 12,
+      "median": 25.471132999984547,
+      "highest_over_lowest": 1.0161851819825387,
+      "coefficient_of_variation": 0.0059110720952796625
+    },
+    {
+      "name": "cdp.drag.scale_50.round_trip",
+      "layer": "C",
+      "unit": "ms",
+      "runs": 12,
+      "median": 9.207557999994606,
+      "highest_over_lowest": 1.006992479456756,
+      "coefficient_of_variation": 0.0024939956259407052
+    },
+    {
+      "name": "cdp.drag.scale_100.round_trip",
+      "layer": "C",
+      "unit": "ms",
+      "runs": 12,
+      "median": 9.191718999994919,
+      "highest_over_lowest": 1.006533283427947,
+      "coefficient_of_variation": 0.002102703443473887
+    },
+    {
+      "name": "cdp.pan.scale_200.round_trip",
+      "layer": "C",
+      "unit": "ms",
+      "runs": 12,
+      "median": 9.193127000005916,
+      "highest_over_lowest": 1.0055220630675212,
+      "coefficient_of_variation": 0.0018053414398757853
+    },
+    {
+      "name": "cdp.drag.scale_200.round_trip",
+      "layer": "C",
+      "unit": "ms",
+      "runs": 12,
+      "median": 9.19356399984099,
+      "highest_over_lowest": 1.0052437467184796,
+      "coefficient_of_variation": 0.0015824789891169708
+    },
+    {
+      "name": "cdp.pan.scale_100.round_trip",
+      "layer": "C",
+      "unit": "ms",
+      "runs": 12,
+      "median": 9.192455999960657,
+      "highest_over_lowest": 1.0043623918601277,
+      "coefficient_of_variation": 0.0015449907202776244
+    },
+    {
+      "name": "cdp.pan.scale_50.round_trip",
+      "layer": "C",
+      "unit": "ms",
+      "runs": 12,
+      "median": 9.198113000020385,
+      "highest_over_lowest": 1.0041827095443527,
+      "coefficient_of_variation": 0.001658852659211132
+    }
+  ]
+}

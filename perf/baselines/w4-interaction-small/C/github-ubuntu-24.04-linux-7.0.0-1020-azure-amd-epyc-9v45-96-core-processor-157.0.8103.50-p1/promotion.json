@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "manifest_id": "w4-interaction-small",
+  "layer": "C",
+  "mode": "performance",
+  "promotion": {
+    "promoted_at": "2026-12-27T11:17:03.428Z",
+    "commit": "5f4a4c7f9103789678cd29d8c3b7a053fd737ae9",
+    "workload_hash": "2f385927caae5d6023c6f5dff844b0ed73b599912ebc7a1c672663f853dfa298",
+    "environment_key": "github-ubuntu-24.04-linux-7.0.0-1020-azure-amd-epyc-9v45-96-core-processor-157.0.8103.50-p1",
+    "method_version": "1"
+  },
+  "operation_stream_sha256": "00276afb6cc2c00a9abec7d77c2b04c49fb395c0c63bb1bed92cdcf0c1380b06",
+  "reason": "Update CPUs",
+  "runs": [
+    "w4-interaction-small-C-performance-r0-20261226T102623",
+    "w4-interaction-small-C-performance-r1-20261226T102728",
+    "w4-interaction-small-C-performance-r10-20261226T104416",
+    "w4-interaction-small-C-performance-r11-20261226T104614",
+    "w4-interaction-small-C-performance-r2-20261226T102926",
+    "w4-interaction-small-C-performance-r3-20261226T103124",
+    "w4-interaction-small-C-performance-r4-20261226T103322",
+    "w4-interaction-small-C-performance-r5-20261226T103520",
+    "w4-interaction-small-C-performance-r6-20261226T103717",
+    "w4-interaction-small-C-performance-r7-20261226T103823",
+    "w4-interaction-small-C-performance-r8-20261226T104020",
+    "w4-interaction-small-C-performance-r9-20261226T104218"
+  ],
+  "comparison_method": {
+    "statistic": "ratio of repetition medians",
+    "bootstrap": "hierarchical: repetitions, then observations within each",
+    "ratio_tolerance": 0.1,
+    "confidence": 0.95
+  },
+  "previous": null,
+  "accepted_regression": null
+}
