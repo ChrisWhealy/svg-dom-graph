@@ -17,12 +17,12 @@
 // Nothing is timed inside a check. A recovery time is taken around the calls that recover, with the clock read before the first
 // and after the last, and the snapshots that compare states are taken after it.
 
+import { RETURNS_AN_OBJECT, setBehaviour, glueBehaviour, expectedSlotsFor } from './glue.js'
+
 const parse = JSON.parse
 const OPEN = 'perf-recovery-'
-// The DOM calls whose bindings return an object. When one of them throws, wasm-bindgen's glue has already put its result in the
-// table of externrefs, and nothing frees the slot, so each failure of one costs a slot for good. The ones that return nothing
-// (setAttribute, addEventListener) do not. See the finding that `runRecovery` reports, which measures it.
-const RETURNS_AN_OBJECT = new Set(['createElementNS', 'createElement', 'appendChild', 'insertBefore', 'getBBox'])
+// Which DOM calls return an object, and what the glue does with the slot of one that throws, are in glue.js. The finding that `runRecovery`
+// reports measures it, and so does `runEndurance` before it counts the slots that it lost.
 const methodOf = row => (row.call ?? '').split(' ')[0]
 
 /** What an edge-construction failure changed, in words, from what was observed of it. */
@@ -1040,6 +1040,9 @@ export const runEndurance = (h, manifest, testing = {}) => {
   // The slab of externref slots is made as large as the run will need before anything is read, since it doubles as slots are lost
   // (see RETURNS_AN_OBJECT) and a doubling is not growth that the library caused. A cycle makes a handful of failures, and every
   // one of them can lose a slot, so twelve a cycle is more than enough and the run checks that it was.
+  // What the glue does with the slot of a call that throws is measured first, since the measuring loses slots of its own, and the
+  // table is then made as large as the run needs.
+  setBehaviour(measureSlotLoss(h, R, manifest).table)
   h.reserve_handles(2 ** Math.ceil(Math.log2(total * 12 + 512)))
   h.recovery_forget()
   const baseline = reading()
@@ -1060,9 +1063,9 @@ export const runEndurance = (h, manifest, testing = {}) => {
       rows.push(...swept.rows)
       probedCalls.push(...(swept.probed ?? []))
     }
-    objectCallsFailed += probedCalls.filter(c => RETURNS_AN_OBJECT.has(methodOf({ call: c }))).length
+    objectCallsFailed += probedCalls.filter(c => expectedSlotsFor(methodOf({ call: c })) > 0).length
     objectCallsFailed += rows.reduce(
-      (sum, r) => sum + (r.all_calls ?? [r.call]).filter(c => RETURNS_AN_OBJECT.has(methodOf({ call: c }))).length,
+      (sum, r) => sum + (r.all_calls ?? [r.call]).filter(c => expectedSlotsFor(methodOf({ call: c })) > 0).length,
       0
     )
     for (const { point, expect } of wanted.filter(p => p.expect !== 'undocumented' && !LAYER_C.has(p.point))) {
@@ -1079,10 +1082,12 @@ export const runEndurance = (h, manifest, testing = {}) => {
     if (testing.leakListener) document.body.addEventListener('perf-leak', () => {})
     if (testing.leakElement) document.body.appendChild(document.createElement('div'))
     // A failed call of the harness's own, which no row records: it loses a slot that nothing explains.
+    // A glue that frees the slot loses nothing to it, so the mismatch is made the other way round: one more failure is claimed than cost a slot.
     if (testing.unexplainedSlotLoss) {
       window.__faults.arm(1)
       h.recovery_build(JSON.stringify(manifest), 2, false)
       window.__faults.disarm()
+      if (glueBehaviour() !== 'leak') objectCallsFailed++
     }
     const now = reading(cycle % handleStride === 0 || cycle === total)
     series.push({
@@ -1153,8 +1158,10 @@ export const runEndurance = (h, manifest, testing = {}) => {
     status: slotsLost === objectCallsFailed ? 'pass' : 'fail',
     detail:
       slotsLost === objectCallsFailed
-        ? `${slotsLost} externref slots were lost over ${completed} cycles, one for each of the ${objectCallsFailed} failures of a DOM call that returns an object, and none for the others`
-        : `${slotsLost} externref slots were lost, and ${objectCallsFailed} failures of a call that returns an object explain only those`
+        ? glueBehaviour() === 'leak'
+          ? `${slotsLost} externref slots were lost over ${completed} cycles, one for each of the ${objectCallsFailed} failures of a DOM call that returns an object, and none for the others`
+          : `${slotsLost} externref slots were lost over ${completed} cycles, since the glue frees the slot of a call that throws`
+        : `${slotsLost} externref slots were lost, and ${objectCallsFailed} failures of a call that returns an object explain only those (the glue was measured as ${glueBehaviour()})`
   })
   outcome.metrics.push(
     count(
@@ -1219,9 +1226,9 @@ export const runEndurance = (h, manifest, testing = {}) => {
 // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 /**
  * Fails the first DOM call of each method that `add_node` and `make_draggable` make, many times, and counts the externref slots that
- * were lost: those holding `undefined`, which the glue filled and nothing frees.
+ * were lost: those holding `undefined`, which the glue filled and nothing frees (before wasm-bindgen 0.2.131).
  */
-const slotLossFinding = (h, R, manifest) => {
+const measureSlotLoss = (h, R, manifest) => {
   const FAILURES = 40
   const built = R.build(manifest, 0, false)
   const ops = [
@@ -1260,17 +1267,29 @@ const slotLossFinding = (h, R, manifest) => {
   }
   h.recovery_teardown(0)
   h.recovery_teardown(1)
+  return { table, failures_per_method: FAILURES }
+}
+
+const slotLossFinding = (h, R, manifest) => {
+  const { table, failures_per_method } = measureSlotLoss(h, R, manifest)
+  const behaviour = setBehaviour(table)
   const losing = table.filter(row => row.slots_lost > 0)
-  const exact = table.every(row => row.slots_lost === (row.returns_an_object ? row.failures : 0))
   return {
     point: 'externref_slot_per_failed_call',
     contract: 'undocumented',
-    summary: `a DOM call that fails costs wasm-bindgen's glue one externref slot for good if the call returns an object, and nothing if it returns nothing: ${table.map(row => `${row.method} ${row.slots_lost} lost in ${row.failures} failures`).join(', ')}. ${exact ? 'Exactly one slot per failure, for every method that returns an object, and none for the others.' : 'The loss was not exactly one slot per failure of a call that returns an object.'} The slot holds undefined and is never freed, so the table, and the list of free slots beside it, grow for as long as failures happen. It is in the generated glue (wasm-bindgen ${'0.2.129'}) and not in the library, since the harness's own web-sys calls lose slots in the same way.`,
+    summary: `${
+      behaviour === 'leak'
+        ? "a DOM call that fails costs wasm-bindgen's glue one externref slot for good if the call returns an object, and nothing if it returns nothing"
+        : behaviour === 'fixed'
+          ? "a DOM call that fails costs wasm-bindgen's glue no externref slot, whether or not the call returns an object, as it did before wasm-bindgen 0.2.131"
+          : "a DOM call that fails costs wasm-bindgen's glue slots in a way that is neither one slot per failed call that returns an object nor none at all"
+    }: ${table.map(row => `${row.method} ${row.slots_lost} lost in ${row.failures} failures`).join(', ')}. See perf/repro/wasm-bindgen-externref-slot.`,
     details: {
-      failures_per_method: FAILURES,
+      failures_per_method,
+      glue_behaviour: behaviour,
       table,
       losing: losing.map(row => row.method),
-      exactly_one_slot_per_failed_object_call: exact
+      exactly_one_slot_per_failed_object_call: behaviour === 'leak'
     }
   }
 }

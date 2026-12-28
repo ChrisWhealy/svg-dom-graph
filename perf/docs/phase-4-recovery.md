@@ -123,5 +123,7 @@ In endurance, a leak of bytes, of a listener, of an element, and a slot lost tha
 - The externref slot is wasm-bindgen's.
   `perf/repro/wasm-bindgen-externref-slot/` reproduces it with no DOM and none of this repository, on 0.2.129 and on 0.2.130.
   1000 failures of a `catch` import that returns an object leave 1000 slots, and the controls leave 0.
-  CI runs it expecting the leak, so a release that fixes it fails that step, which is the signal to drop the harness's accounting.
+  It is fixed in wasm-bindgen 0.2.131 (`node check.mjs --version 0.2.131 --expect fixed`), and 0.2.130 still has it.
+  `Cargo.lock` is not committed, so a run can meet either, and the runners measure what the glue does (`perf/runner/page/glue.js`) and expect that.
+  `selftest-recovery.mjs` accepts the loss of one slot for each failed call that returns an object, or no loss at all, and nothing else.
   A draft report is in `UPSTREAM_ISSUE.md`, and has not been filed.

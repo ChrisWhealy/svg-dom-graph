@@ -21,6 +21,7 @@ Two more were found, and were fixed in the library (below).
 2. **A failed DOM call that returns an object costs wasm-bindgen one externref slot for good.** `createElementNS`, `appendChild` and `getBBox` do, and `setAttribute` and `addEventListener`, which return nothing, do not.
    Over 40 failures of each, the table held exactly 40 more slots filled with `undefined` that nothing frees, and none more for the others.
    The harness's own web-sys calls lose them the same way, so it is in the generated glue (wasm-bindgen 0.2.129) and not in the library.
+   This holds up to wasm-bindgen 0.2.130. From 0.2.131 the glue frees the slot and none is lost, which the runners now measure and do not assume.
    Its cost is that the table, and the free list beside it, grow for as long as failures happen.
 
 The second was found by the endurance run, which is what it is for.

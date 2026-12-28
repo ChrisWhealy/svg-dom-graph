@@ -103,11 +103,23 @@ check(
   `the undocumented points and the glue's behaviour are findings (${clean.findings.map(f => f.point).join(', ')}) and not gates`
 )
 const slotFinding = clean.findings.find(f => f.point === 'externref_slot_per_failed_call')
+// The value returned by glue depends on whether the slot used for a call throws and error. This in turn, depends on the
+// version of wasm-bindgen used by the build. Since Cargo.lock is not committed, with versions up to 0.2.130, each
+// failed call that returns an object loses a slot for good. This behaviour changes from 0.2.131 onwards where none does.
+// Either is right, and anything else is not.
+const glueBehaviour = slotFinding?.details.glue_behaviour
 check(
-  slotFinding?.details.exactly_one_slot_per_failed_object_call === true &&
-    slotFinding.details.losing.length > 0 &&
-    slotFinding.details.table.some(row => !row.returns_an_object && row.slots_lost === 0),
-  `a failed DOM call loses exactly one externref slot if it returns an object (${slotFinding?.details.losing.join(', ')}) and none if it does not`
+  ['leak', 'fixed'].includes(glueBehaviour) &&
+    slotFinding.details.table.some(row => row.returns_an_object && row.failures > 0) &&
+    slotFinding.details.table.every(row =>
+      glueBehaviour === 'leak' ? row.slots_lost === (row.returns_an_object ? row.failures : 0) : row.slots_lost === 0
+    ) &&
+    (glueBehaviour === 'fixed' ? slotFinding.details.losing.length === 0 : slotFinding.details.losing.length > 0),
+  `a failed DOM call loses ${
+    glueBehaviour === 'fixed'
+      ? 'no externref slot, as the glue of wasm-bindgen 0.2.131 and later frees it'
+      : `exactly one externref slot if it returns an object (${slotFinding?.details.losing.join(', ')}) and none if it does not`
+  } (measured: ${glueBehaviour})`
 )
 
 // 2. A wrong expectation, for each documented point.

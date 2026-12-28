@@ -15,12 +15,10 @@
 // before. partly_committed means that the logical state is unchanged and the page or the control may differ until a defined repair, which
 // is run, and has to restore it. Nothing is timed inside a check, and a recovery time is taken around the call that recovers.
 
+import { RETURNS_AN_OBJECT, setBehaviour, glueBehaviour, expectedSlotsFor } from './glue.js'
+
 const parse = JSON.parse
 const MECHANISM = 'the page clock read before and after the call that recovers, with the checkpoints read after it'
-// The DOM calls whose bindings return an object. When one of them throws, wasm-bindgen's glue has already put its result in the table of
-// externrefs, and nothing frees the slot, so each failure of one costs a slot for good. See `RETURNS_AN_OBJECT` in recovery.js.
-const RETURNS_AN_OBJECT = new Set(['createElementNS', 'createElement', 'appendChild', 'insertBefore', 'getBBox'])
-
 const wait = ms => new Promise(resolve => setTimeout(resolve, ms))
 
 /** The smallest step that the page's clock makes, which every time in a result has to say. */
@@ -134,7 +132,34 @@ export const makeServiceRecovery = (h, now, testing = {}) => {
           ? 'service_control_aria'
           : 'other'
 
-  const expectedSlots = c => (RETURNS_AN_OBJECT.has(c?.method) ? 1 : 0)
+  // What the glue does with the slot of a call that throws is measured (see glue.js), and not assumed.
+  const expectedSlots = c => expectedSlotsFor(c?.method)
+
+  /**
+   * Fails the first DOM call that returns an object, in the build of a surface, a few times, and records whether each failure cost a slot.
+   * Every runner that counts slots measures this first, since the slots that the measuring loses are not the run's.
+   */
+  const measureGlue = scenario => {
+    faults().record(true)
+    const twin = build(2, scenario)
+    faults().record(false)
+    const calls = faults().take()
+    if (twin.ok) call(h.service_teardown, 2)
+    const index = calls.findIndex(c => RETURNS_AN_OBJECT.has(c.method)) + 1
+    if (index === 0) throw new Error('the build of the surface makes no DOM call that returns an object, so the glue cannot be measured')
+    const method = calls[index - 1].method
+    const failures = 5
+    const before = h.held_handles().undefinedSlots
+    for (let n = 0; n < failures; n++) {
+      faults().arm(index)
+      build(2, scenario)
+      faults().disarm()
+      call(h.service_teardown, 2)
+    }
+    return setBehaviour([
+      { method, returns_an_object: true, failures, slots_lost: h.held_handles().undefinedSlots - before }
+    ])
+  }
 
   const row = (point, index, c, observed, broken) => ({
     point,
@@ -748,7 +773,7 @@ export const makeServiceRecovery = (h, now, testing = {}) => {
       : { status: 'fail', detail: `${broken.length} of ${mine.length} failures did not: ${broken[0]}`, broken }
   }
 
-  return { sweeps, judge, teardownAll, faults, cp, at, act, build, classify }
+  return { sweeps, judge, teardownAll, faults, cp, at, act, build, classify, measureGlue }
 }
 
 // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
@@ -799,10 +824,12 @@ export const runServiceRecovery = async (h, manifest, testing = {}) => {
   outcome.timer_resolution_us = resolutionOf()
   const metric = (name, microseconds) =>
     parse(h.describe_metric(name, 'B', 'us', JSON.stringify(microseconds), MECHANISM))
+  R.measureGlue(scenario)
   h.service_forget()
   const bodyBefore = document.body.querySelectorAll('*').length
   const listenersBefore = window.__listeners?.snapshot().total ?? null
   const slotsBefore = h.held_handles().undefinedSlots
+  let unexplainedClaim = 0
 
   // The independent oracle has to agree with the engine for the slices that the sweeps reach, before any of them is judged.
   if (testing.oracle) {
@@ -939,6 +966,8 @@ export const runServiceRecovery = async (h, manifest, testing = {}) => {
     R.build(2, scenario)
     window.__faults.disarm()
     h.service_teardown(2)
+    // A glue that frees the slot loses nothing to it, so the mismatch is made the other way round: one more failure is claimed than cost a slot.
+    if (glueBehaviour() !== 'leak') unexplainedClaim = 1
   }
   // The repair that follows a failed repair is timed under a name of its own, since it belongs to no single fault point.
   for (const [name, times] of Object.entries(timesOf)) {
@@ -952,7 +981,7 @@ export const runServiceRecovery = async (h, manifest, testing = {}) => {
     )
   }
   const slotsLost = h.held_handles().undefinedSlots - slotsBefore
-  const explained = rows.reduce((n, r) => n + (r.observed?.slot_explained ?? 0), 0)
+  const explained = rows.reduce((n, r) => n + (r.observed?.slot_explained ?? 0), 0) + unexplainedClaim
   const measured = rows.reduce((n, r) => n + (r.observed?.slots_lost ?? 0), 0)
   // Three quantities have to agree: what was lost over the whole run, what the rows measured, and what the failed calls explain. A slot
   // lost outside every row makes the first larger than the others, and no row sees it.
@@ -1013,6 +1042,8 @@ export const runServiceEndurance = async (h, manifest, testing = {}) => {
     elements: document.querySelectorAll('*').length,
     handles: h.held_handles?.().held ?? null
   })
+  // The slots that measuring the glue loses are not the run's, so it is measured first.
+  R.measureGlue(scenario)
   h.service_forget()
   // The slab of externref slots is made as large as the run will need before anything is read, since it doubles as slots are lost and a
   // doubling is not growth that the controller caused. A cycle breaks a few hundred calls at most.
@@ -1105,8 +1136,10 @@ export const runServiceEndurance = async (h, manifest, testing = {}) => {
     status: slotsLost === slotsExplained ? 'pass' : 'fail',
     detail:
       slotsLost === slotsExplained
-        ? `${slotsLost} externref slots were lost over ${total} cycles, one for each of the ${slotsExplained} failures of a DOM call that returns an object, and none for the others`
-        : `${slotsLost} externref slots were lost, and ${slotsExplained} failures of a call that returns an object explain only those`
+        ? glueBehaviour() === 'leak'
+          ? `${slotsLost} externref slots were lost over ${total} cycles, one for each of the ${slotsExplained} failures of a DOM call that returns an object, and none for the others`
+          : `${slotsLost} externref slots were lost over ${total} cycles, since the glue frees the slot of a call that throws`
+        : `${slotsLost} externref slots were lost, and ${slotsExplained} failures of a call that returns an object explain only those (the glue was measured as ${glueBehaviour()})`
   })
   outcome.metrics.push({
     name: 'wasm.externref_slots_lost',

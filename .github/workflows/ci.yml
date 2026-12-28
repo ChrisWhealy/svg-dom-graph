@@ -380,10 +380,12 @@ jobs:
       - name: Install the schemas' dependencies
         run: npm ci
         working-directory: perf/schemas
-      # The runner image's own Chrome moves on without notice, and 158 stopped losing the externref slots that the recovery self-test expects.
+      # The runner image's own Chrome moves on without notice, so the self-tests run in the one version that the
+      # performance baselines use.
       - name: Chrome, pinned (the self-tests are written against one version of it)
         uses: ./.github/actions/pinned-chrome
-      # The self-tests run the harness without building it, so it is built here, as perf-smoke builds it before its first run.
+      # The self-tests run the harness without building it, so it is built here, as perf-smoke builds it before its
+      # first run.
       - name: Build the harness
         run: |
           cargo build --release -p perf-harness
@@ -405,9 +407,9 @@ jobs:
         run: .github/scripts/test-check-library-version.sh
       - name: Test the check that the release commit's CI run was green
         run: .github/scripts/test-require-green-ci.sh
-      # A change to src/ must not go into a version that crates.io already has, so it needs a new version only after the
-      # next publish. Any number of changes can go into one that is not published yet. A change to the demos or the tests
-      # needs none, and goes in demo/CHANGELOG.md instead.
+      # A change to src/ must not go into a version that crates.io already has, so it needs a new version only after
+      # the next publish. Any number of changes can go into one that is not published yet. A change to the demos or
+      # the tests needs none, and goes in demo/CHANGELOG.md instead.
       - name: A change to the library must go into a version higher than the one currently published
         run: .github/scripts/check-library-version.sh "${{ github.event.pull_request.base.sha || github.event.before }}"
 
@@ -428,8 +430,9 @@ jobs:
       - name: Check demo-app builds on the declared MSRV
         run: cargo check -p svg-dom-graph-demo -p demo-common --target wasm32-unknown-unknown
 
-  # What has to hold of the package that would be published: its contents, a dry-run publish, the minimum Rust version, the documentation and the
-  # dependencies. See docs/release-qualification.md. The consumer check needs the application's repository, and is made before a release.
+  # What has to hold of the package that would be published: its contents, a dry-run publish, the minimum Rust version,
+  # the documentation and the dependencies. See docs/release-qualification.md. The consumer check needs the
+  # application's repository, and is made before a release.
   release-qualification:
     name: release qualification (package, MSRV, docs, dependencies)
     runs-on: ubuntu-24.04
@@ -458,10 +461,11 @@ jobs:
         with:
           targets: wasm32-unknown-unknown
       - uses: Swatinem/rust-cache@v2
-      # The jobs are pinned to ubuntu-24.04 and not to ubuntu-latest, which moves to Ubuntu 26 from October 2026 and would change the browsers, the
-      # kernel and this sandbox rule under a green build. Moving to a newer image is a change that is made on purpose. Ubuntu 24.04 enables AppArmor's unprivileged-user-namespace
-      # restriction by default. Firefox's (and Chromium's) content sandbox needs one, so headless launch fails
-      # without this. Tracked upstream at https://github.com/actions/runner-images/issues/10015.
+      # The jobs are pinned to ubuntu-24.04 and not to ubuntu-latest, which moves to Ubuntu 26 from October 2026 and
+      # would change the browsers, the kernel and this sandbox rule under a green build. Moving to a newer image is a
+      # change that is made on purpose. Ubuntu 24.04 enables AppArmor's unprivileged-user-namespace restriction by
+      # default. Firefox's (and Chromium's) content sandbox needs one, so headless launch fails without this. Tracked
+      # upstream at https://github.com/actions/runner-images/issues/10015.
       - name: Allow unprivileged user namespaces (Firefox/Chromium sandbox needs this on Ubuntu 24.04 runners)
         run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
       # See the `cdp-build` job's own `Install wasm-pack` step for why this uses taiki-e/install-action rather than
@@ -471,9 +475,9 @@ jobs:
         with:
           tool: wasm-pack@0.15.0
       # wasm-bindgen-test-runner reads webdriver.json (at the repo root, next to Cargo.toml) for extra per-browser
-      # capabilities. It adds Chrome's --disable-dev-shm-usage. Since the container default shared memory is small, if a
-      # headless Chrome/chromedriver on this runner tries to allocate too much memory, it will be killed outright by a
-      # SIGKILL and result in the error message "driver failed to bind port during startup".  This is a known
+      # capabilities. It adds Chrome's --disable-dev-shm-usage. Since the container default shared memory is small, if
+      # a headless Chrome/chromedriver on this runner tries to allocate too much memory, it will be killed outright by
+      # a SIGKILL and result in the error message "driver failed to bind port during startup".  This is a known
       # headless-Chrome-in-CI failure mode that is distinct from the AppArmor/unprivileged-userns issue the sysctl step
       # above addresses.
       #
@@ -482,13 +486,14 @@ jobs:
         run: wasm-pack test --headless --${{ matrix.browser }}
 
       # The simulator surface has been run in Chrome only, so Firefox is not asked until it has been run there.
-      # This runs the surface's tests and the controller's, which are on the real surface with the page's own timers and frames.
+      # This runs the surface's tests and the controller's, which are on the real surface with the page's own timers
+      # and frames.
       - name: Run the simulator surface and controller tests
         if: matrix.browser == 'chrome'
         run: wasm-pack test --headless --chrome service-sim
 
-      # The sparse-matrix scene has been run in Chrome only, so Firefox is not asked until it has been run there. Its measurements are
-      # ignored tests that nothing here runs, since a timing is never a gate.
+      # The sparse-matrix scene has been run in Chrome only, so Firefox is not asked until it has been run there. Its
+      # measurements are ignored tests that nothing here runs, since a timing is never a gate.
       - name: Run the sparse-matrix scene tests
         if: matrix.browser == 'chrome'
         run: wasm-pack test --headless --chrome spmv-scene --test browser
@@ -510,8 +515,8 @@ jobs:
       - name: Clippy (cdp-test-fixture)
         run: cargo clippy -p cdp-test-fixture --target wasm32-unknown-unknown -- -D warnings
 
-      # Native, not `--target wasm32-unknown-unknown`: cdp-integration-test itself runs on the host (it drives a
-      # real local Chrome via headless_chrome), so its own compiled code — including the `cdp` test binary under
+      # Native, not `--target wasm32-unknown-unknown`: cdp-integration-test itself runs on the host (it drives a real
+      # local Chrome via headless_chrome), so its own compiled code — including the `cdp` test binary under
       # `tests/cdp/` — only exists under the native target. --all-targets, not a plain `-p cdp-integration-test`:
       # #[cfg(test)] code (the `cdp` test binary) is only compiled in test mode, so a plain clippy invocation here
       # would silently never lint it at all.
